@@ -65,7 +65,6 @@ namespace GardenPreview.Editor
         {
             Folder(AssetRoot, "Art/Materials");
             Folder(AssetRoot, "Art/Icons");
-            Folder(AssetRoot, "Art/Audio");
             Folder(AssetRoot, "Prefabs/Models");
             Folder(GameRoot, "Data");
 
@@ -219,35 +218,11 @@ namespace GardenPreview.Editor
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        internal static AudioClip SelectionSound()
+        internal static AudioClip Sound(string fileName)
         {
-            string path = AssetRoot + "/Art/Audio/Select.wav";
+            string path = AssetRoot + "/Sfx/" + fileName;
             AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
-            if (clip != null)
-                return clip;
-
-            const int sampleRate = 22050, sampleCount = 2426;
-            using (var stream = new MemoryStream())
-            {
-                using (var wave = new BinaryWriter(stream))
-                {
-                    wave.Write(new[] { 'R', 'I', 'F', 'F' }); wave.Write(36 + sampleCount * 2);
-                    wave.Write(new[] { 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ' }); wave.Write(16);
-                    wave.Write((short)1); wave.Write((short)1); wave.Write(sampleRate); wave.Write(sampleRate * 2);
-                    wave.Write((short)2); wave.Write((short)16);
-                    wave.Write(new[] { 'd', 'a', 't', 'a' }); wave.Write(sampleCount * 2);
-                    for (int i = 0; i < sampleCount; i++)
-                    {
-                        float t = (float)i / sampleRate;
-                        float env = Mathf.Min(1, t * 240) * Mathf.Exp(-t * 39);
-                        float signal = Mathf.Sin(2 * Mathf.PI * 560 * t) + 0.36f * Mathf.Sin(2 * Mathf.PI * 840 * t);
-                        wave.Write((short)(6500 * env * signal));
-                    }
-                    File.WriteAllBytes(path, stream.ToArray());
-                }
-            }
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-            return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            return clip != null ? clip : throw new InvalidOperationException("Missing game audio " + path);
         }
     }
 }

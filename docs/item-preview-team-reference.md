@@ -18,6 +18,8 @@ Model, texture và font **Baloo Chettan 2 Bold** lấy từ project **Hole3D**. 
 
 Bản Collection dùng nền, header, khung xem, bục, nút và thẻ từ bộ UI do artist bàn giao trong `Assets/game-assets/Art/UI`. Scene đặt model 3D lên trên bục và lấy đúng tên, mô tả cùng icon từ ItemCatalog.
 
+Âm thanh bàn giao nằm trong `Assets/game-assets/Sfx`. `SFX_Item.ogg` phát khi chọn vật phẩm, `SFX_spinWheel.ogg` phát theo quãng kéo xoay và `bg music final.ogg` lặp xuyên suốt hai màn hình.
+
 ## Cấu trúc Unity và Git
 
 | Đường dẫn | Nội dung |

@@ -27,6 +27,7 @@ namespace GardenPreview
         [Header("Feedback")]
         [SerializeField] private CanvasGroup selectionFlash;
         [SerializeField] private AudioSource selectionAudio;
+        [SerializeField] private AudioSource rotationAudio;
 
         private ItemTile[] tiles;
         private GameObject model;
@@ -40,10 +41,12 @@ namespace GardenPreview
         private Vector3 defaultCameraPosition;
         private Vector3 zoomCenterOffset;
         private float remainingFeedback;
+        private float rotationSoundTravel;
         private const float FeedbackDuration = 0.24f;
         private const float OrbitResponse = 24f;
         private const float MaxOrbitDegreesPerFrame = 90f;
         private const float OrbitStopDegrees = 0.01f;
+        private const float RotationSoundDegrees = 18f;
         private const float ZoomSmoothTime = 0.11f;
         private const float MinZoom = 0.72f;
         private const float MaxZoom = 1.30f;
@@ -101,13 +104,22 @@ namespace GardenPreview
         public void Rotate(Vector2 delta)
         {
             resettingOrbit = false;
-            pendingOrbitDegrees += new Vector2(-delta.x * 0.46f, delta.y * 0.38f);
+            Vector2 degrees = new(-delta.x * 0.46f, delta.y * 0.38f);
+            pendingOrbitDegrees += degrees;
+
+            rotationSoundTravel = Mathf.Min(RotationSoundDegrees, rotationSoundTravel + degrees.magnitude);
+            if (rotationSoundTravel >= RotationSoundDegrees && rotationAudio != null && !rotationAudio.isPlaying)
+            {
+                rotationSoundTravel = 0f;
+                rotationAudio.Play();
+            }
         }
 
         public void ZoomBy(float factor) => targetZoom = Mathf.Clamp(targetZoom * factor, MinZoom, MaxZoom);
 
         public void ResetRotation()
         {
+            StopRotationSound();
             pendingOrbitDegrees = Vector2.zero;
             resettingOrbit = true;
             targetZoom = 1f;
@@ -247,6 +259,14 @@ namespace GardenPreview
             scalePivot.localScale = Vector3.one;
             selectionFlash.alpha = 0f;
             selectionAudio.Stop();
+            StopRotationSound();
+        }
+
+        private void StopRotationSound()
+        {
+            rotationSoundTravel = 0f;
+            if (rotationAudio != null)
+                rotationAudio.Stop();
         }
 
         private void SetDefaultView()

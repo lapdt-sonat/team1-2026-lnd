@@ -138,11 +138,7 @@ namespace GardenPreview.Editor
             artwork.GetArrayElementAtIndex(2).objectReferenceValue = homeHeader;
             layout.ApplyModifiedPropertiesWithoutUndo();
 
-            AudioSource audio = root.GetComponent<AudioSource>();
-            audio.playOnAwake = false;
-            audio.spatialBlend = 0f;
-            audio.volume = 0.43f;
-            audio.clip = GardenArtAuthoring.SelectionSound();
+            ConfigureSound(root);
 
             Wire(controller,
                 "catalog", catalog, "tilePrefab", tile, "scroll", scroll,
@@ -150,7 +146,7 @@ namespace GardenPreview.Editor
                 "title", itemTitle, "description", itemDescription, "itemAccent", accent,
                 "resetButton", reset, "backButton", back, "openButton", open,
                 "gallery", gallery.gameObject, "landing", landing.gameObject,
-                "selectionFlash", flash, "selectionAudio", audio);
+                "selectionFlash", flash);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -165,6 +161,45 @@ namespace GardenPreview.Editor
 
             Selection.activeGameObject = root;
             return "Main saved with " + catalog.Count + " items and default index " + catalog.DefaultIndex + ".";
+        }
+
+        internal static void ConfigureSound(GameObject root)
+        {
+            AudioClip selectClip = GardenArtAuthoring.Sound("SFX_Item.ogg");
+            AudioClip spinClip = GardenArtAuthoring.Sound("SFX_spinWheel.ogg");
+            AudioClip musicClip = GardenArtAuthoring.Sound("bg music final.ogg");
+
+            AudioSource selection = root.GetComponent<AudioSource>();
+            AudioSource rotation = ChildAudio(root.transform, "Rotation Audio");
+            AudioSource music = ChildAudio(root.transform, "Music Audio");
+
+            SetSound(selection, selectClip, 0.52f);
+            SetSound(rotation, spinClip, 0.32f);
+            SetSound(music, musicClip, 0.18f, loop: true);
+            Wire(root.GetComponent<ItemPreviewController>(), "selectionAudio", selection, "rotationAudio", rotation);
+        }
+
+        private static AudioSource ChildAudio(Transform parent, string name)
+        {
+            Transform child = parent.Find(name);
+            if (child == null)
+            {
+                child = new GameObject(name).transform;
+                child.SetParent(parent, false);
+            }
+
+            AudioSource source = child.GetComponent<AudioSource>();
+            return source != null ? source : child.gameObject.AddComponent<AudioSource>();
+        }
+
+        private static void SetSound(AudioSource source, AudioClip clip, float volume, bool loop = false)
+        {
+            source.clip = clip;
+            source.spatialBlend = 0f;
+            source.volume = volume;
+            source.loop = loop;
+            source.playOnAwake = loop;
+            EditorUtility.SetDirty(source);
         }
 
         private static ScrollRect CreateScroll(RectTransform shelf)
