@@ -13,6 +13,7 @@ namespace GardenPreview
         private const int NoPointer = int.MinValue;
         private const float WheelZoomPerTick = 0.16f;
         private const float MinimumPinchDistance = 8f;
+        private static readonly Vector2 DragReferenceSize = new(516f, 392f);
 
         private RectTransform surface;
         private int firstPointer = NoPointer;
@@ -64,7 +65,12 @@ namespace GardenPreview
             if (eventData.pointerId == firstPointer)
             {
                 if (secondPointer == NoPointer)
-                    controller.Rotate(position - firstPosition);
+                {
+                    Vector2 size = surface.rect.size;
+                    Vector2 delta = position - firstPosition;
+                    if (size.x > 0f && size.y > 0f)
+                        controller.Rotate(new Vector2(delta.x * DragReferenceSize.x / size.x, delta.y * DragReferenceSize.y / size.y));
+                }
 
                 firstPosition = position;
             }

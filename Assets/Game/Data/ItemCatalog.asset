@@ -16,7 +16,8 @@ MonoBehaviour:
   items:
   - id: strawberry
     title: Strawberry
-    description: A bright red strawberry with tiny seeds and a leafy green top.
+    description: A juicy red berry with tiny yellow seeds and green leaves around
+      the stem.
     prefab: {fileID: 4543160738683191583, guid: 236a1afb29c153347a29dc39affcf9af, type: 3}
     icon: {fileID: 21300000, guid: 097fe9a6153fb1745a715d81956dc666, type: 3}
     accent: {r: 0.9764706, g: 0.87058824, b: 0.85490197, a: 1}

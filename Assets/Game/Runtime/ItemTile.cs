@@ -8,7 +8,7 @@ namespace GardenPreview
     {
         [SerializeField] private Button button;
         [SerializeField] private Image icon;
-        [SerializeField] private Image swatch;
+        [SerializeField] private Image normal;
         [SerializeField] private Image selection;
         [SerializeField] private Text title;
 
@@ -16,15 +16,15 @@ namespace GardenPreview
         {
             icon.sprite = item.Icon;
             icon.enabled = item.Icon != null;
-            swatch.color = item.Accent;
             title.text = item.Title;
             button.onClick.AddListener(() => select(index));
         }
 
         public void SetSelected(bool selected)
         {
+            normal.enabled = !selected;
             selection.enabled = selected;
-            title.color = selected ? new Color32(35, 61, 25, 255) : new Color32(82, 47, 30, 255);
+            icon.rectTransform.localScale = Vector3.one * (selected ? 1.16f : 1f);
         }
     }
 }

@@ -14,16 +14,15 @@ namespace GardenPreview.Editor
         private const string AssetRoot = GardenArtAuthoring.AssetRoot;
         private const string FontPath = AssetRoot + "/Art/Fonts/BalooChettan2-Bold.ttf";
         private const string ScenePath = "Assets/Game/Scenes/Main.unity";
-        private const string ThemePath = AssetRoot + "/Art/UI/BubbleBird/";
+        private const string ThemePath = AssetRoot + "/Art/UI/";
         private static Sprite round;
         private static Sprite outline;
         private static Font font;
-        private static readonly Vector2 DesignSize = new(600, 1040);
-        private static readonly Color Sky = ColorOf("59BADB");
-        private static readonly Color Cream = ColorOf("FFF8DB");
-        private static readonly Color Ink = ColorOf("49291C");
-        private static readonly Color Muted = ColorOf("654331");
-        private static readonly Color Green = ColorOf("395331");
+        private static readonly Vector2 DesignSize = new(350, 756);
+        private static readonly Color Forest = ColorOf("1B5346");
+        private static readonly Color Cream = ColorOf("FFF7ED");
+        private static readonly Color Ink = ColorOf("274332");
+        private static readonly Color Muted = ColorOf("748370");
 
         public static string Build()
         {
@@ -49,7 +48,7 @@ namespace GardenPreview.Editor
             var controller = root.GetComponent<ItemPreviewController>();
             Camera mainCamera = Camera.main;
             mainCamera.clearFlags = CameraClearFlags.SolidColor;
-            mainCamera.backgroundColor = Sky;
+            mainCamera.backgroundColor = Forest;
             mainCamera.cullingMask = 0;
             mainCamera.GetUniversalAdditionalCameraData().renderPostProcessing = false;
             if (Object.FindFirstObjectByType<EventSystem>() == null)
@@ -66,7 +65,7 @@ namespace GardenPreview.Editor
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.referenceResolution = DesignSize;
-            Sprite forest = Theme("Background/bg_forest_sky.png");
+            Sprite forest = Theme("BG.png");
             RectTransform backdrop = Stretch("Forest Background", canvas.transform);
             DrawSprite(backdrop, forest).preserveAspect = false;
             AspectRatioFitter backgroundFit = backdrop.gameObject.AddComponent<AspectRatioFitter>();
@@ -78,55 +77,66 @@ namespace GardenPreview.Editor
             RectTransform content = new GameObject("Portrait Layout", typeof(RectTransform)).GetComponent<RectTransform>();
             content.SetParent(safe, false);
             content.sizeDelta = DesignSize;
-            Wire(safe.gameObject.AddComponent<PreviewSafeArea>(), "content", content);
+            var safeArea = safe.gameObject.AddComponent<PreviewSafeArea>();
 
             RectTransform gallery = Stretch("Item Gallery", content);
-            RibbonTitle(gallery, 37, 24, 471, 126, 49);
-            Button back = Action(Box("Back Button", gallery, 505, 56, 60, 65),
-                Theme("Buttons/btn_close.png"));
+            RectTransform galleryHeader = Header(gallery, "Collection");
+            RectTransform backBox = Box("Back Button", galleryHeader, 0, 0, 43, 46);
+            backBox.anchorMin = backBox.anchorMax = new Vector2(1, 1);
+            backBox.anchoredPosition = new Vector2(-54, -27);
+            Button back = Action(backBox, Theme("btn_close.png"));
 
-            Panel(Box("Preview Frame", gallery, 32, 155, 536, 412));
-            RectTransform studio = Box("Preview Stage", gallery, 42, 165, 516, 392);
+            RectTransform details = Box("Item Details", gallery, 19, 102, 312, 391);
+            DrawSprite(details, Theme("panel_view.png"));
+            RectTransform studio = Box("Preview Stage", gallery, 41, 154, 268, 250);
             Rounded(studio, Color.white);
             studio.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            DrawSprite(Box("Podium", studio, 67, 156, 132, 63), Theme("podium.png"));
             RectTransform rawFrame = Stretch("Live 3D Render", studio);
             RawImage raw = rawFrame.gameObject.AddComponent<RawImage>();
             raw.texture = target;
             raw.raycastTarget = true;
             Wire(rawFrame.gameObject.AddComponent<PreviewDragArea>(), "controller", controller);
             RectTransform flashFrame = Stretch("Selection Flash", studio);
-            Image flashOutline = Rounded(flashFrame, ColorOf("FCF3A6"), outline);
+            Image flashOutline = Rounded(flashFrame, ColorOf("FFE1AA"), outline);
             flashOutline.raycastTarget = false;
             CanvasGroup flash = flashFrame.gameObject.AddComponent<CanvasGroup>();
             flash.alpha = 0;
             flash.blocksRaycasts = false;
             flash.interactable = false;
-            Button reset = Action(Box("Reset Rotation", studio, 384, 12, 119, 43),
-                Theme("Buttons/btn_color_blue.png"), "Reset view", 17);
-            Rounded(Box("Drag Hint Chip", studio, 86, 344, 344, 34), ColorOf("FAF4DA"));
-            Label("Drag Hint", studio, 86, 344, 344, 34, "Drag to rotate / Scroll or pinch to zoom", 16, Green, TextAnchor.MiddleCenter);
+            DrawSprite(Box("3D View Badge", gallery, 29, 111, 63, 22), Theme("3Dview.png"));
+            Label("3D View Label", gallery, 29, 111, 63, 22, "3D view", 12, Ink, TextAnchor.MiddleCenter);
+            Button reset = Action(Box("Reset Rotation", gallery, 243, 109, 79, 26), Theme("reset.png"), "Reset View", 12);
+            DrawSprite(Box("Drag Hint Chip", studio, 59, 214, 150, 24), Theme("drag.png"));
+            Label("Drag Hint", studio, 59, 214, 150, 24, "Drag to Rotate", 16, Ink, TextAnchor.MiddleCenter);
 
-            RectTransform details = Box("Item Details", gallery, 32, 580, 536, 144);
-            Panel(details);
-            Image accent = Rounded(Box("Item Accent", details, 17, 22, 8, 98), ColorOf("F9DEDA"));
-            Text itemTitle = Label("Selected Item Title", details, 39, 12, 462, 52, "Strawberry", 38, Ink);
-            Text itemDescription = Label("Selected Item Description", details, 41, 67, 453, 61, GardenArtAuthoring.Descriptions[0], 21, Muted, TextAnchor.UpperLeft);
+            Image accent = DrawSprite(Box("Item Accent", details, 10, 316, 4, 58), Theme("line_infor.png"));
+            Text itemTitle = Label("Selected Item Title", details, 23, 315, 267, 30, "Strawberry", 20, Ink);
+            Text itemDescription = Label("Selected Item Description", details, 23, 345, 267, 37, GardenArtAuthoring.Descriptions[0], 12, Muted, TextAnchor.UpperLeft);
 
-            RectTransform shelf = Box("Item Shelf", gallery, 32, 737, 536, 240);
-            Panel(shelf);
-            Label("Shelf Title", shelf, 18, 8, 258, 35, "Items", 30, Ink);
-            Label("Scroll Hint", shelf, 275, 9, 242, 35, "Scroll for more", 17, Muted, TextAnchor.MiddleRight);
+            RectTransform shelf = Box("Item Shelf", gallery, 0, 519, 350, 237);
+            RectTransform shelfArtwork = CenteredArtwork("Shelf Artwork", shelf, 237, Theme("panel_item.png"));
+            Text shelfTitle = Label("Shelf Title", shelf, 20, 0, 142, 32, "Items", 20, Cream);
+            OutlineText(shelfTitle, 1.25f);
+            Label("Scroll Hint", shelf, 173, 2, 157, 28, "Swipe to See More", 12, Cream, TextAnchor.MiddleRight);
             ScrollRect scroll = CreateScroll(shelf);
 
             RectTransform landing = Stretch("Collection Home", content);
-            DrawSprite(Box("Home Display Board", landing, 78, 232, 444, 534),
-                Theme("Panels/frame_panel_wood.png"));
-            DrawSprite(Box("Home Strawberry", landing, 121, 323, 358, 358), catalog.GetItem(0).Icon);
-            DrawSprite(Box("Home Chick", landing, 369, 564, 104, 166), Theme("Icons/loading_chick.png"));
-            RibbonTitle(landing, 44, 96, 512, 138, 53);
-            Button open = Action(Box("Open Gallery", landing, 143, 794, 314, 83),
-                Theme("Buttons/btn_color_green.png"), "View items", 30);
+            RectTransform homeHeader = Header(landing, "Garden Basket");
+            DrawSprite(Box("Home Display Board", landing, 19, 126, 312, 391), Theme("panel_view.png"));
+            DrawSprite(Box("Home Podium", landing, 104, 340, 142, 68), Theme("podium.png"));
+            DrawSprite(Box("Home Strawberry", landing, 52, 153, 246, 246), catalog.GetItem(0).Icon);
+            Button open = Action(Box("Open Gallery", landing, 90, 557, 170, 54), Theme("reset.png"), "View Items", 22);
             landing.gameObject.SetActive(false);
+
+            var layout = new SerializedObject(safeArea);
+            layout.FindProperty("content").objectReferenceValue = content;
+            SerializedProperty artwork = layout.FindProperty("edgeArtwork");
+            artwork.arraySize = 3;
+            artwork.GetArrayElementAtIndex(0).objectReferenceValue = galleryHeader;
+            artwork.GetArrayElementAtIndex(1).objectReferenceValue = shelfArtwork;
+            artwork.GetArrayElementAtIndex(2).objectReferenceValue = homeHeader;
+            layout.ApplyModifiedPropertiesWithoutUndo();
 
             AudioSource audio = root.GetComponent<AudioSource>();
             audio.playOnAwake = false;
@@ -159,23 +169,23 @@ namespace GardenPreview.Editor
 
         private static ScrollRect CreateScroll(RectTransform shelf)
         {
-            RectTransform scrollRoot = Box("Item Scroll View", shelf, 12, 52, 512, 174);
+            RectTransform scrollRoot = Box("Item Scroll View", shelf, 19, 34, 312, 162);
             ScrollRect scroll = scrollRoot.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = true;
             scroll.vertical = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 25f;
 
-            RectTransform viewport = Box("Item Viewport", scrollRoot, 0, 0, 512, 146);
+            RectTransform viewport = Box("Item Viewport", scrollRoot, 0, 0, 312, 139);
             Image viewportHit = Fill(viewport, new Color(1, 1, 1, 0), true);
             viewportHit.alphaHitTestMinimumThreshold = 0;
             viewport.gameObject.AddComponent<RectMask2D>();
             scroll.viewport = viewport;
 
-            RectTransform grid = Box("Item Grid", viewport, 0, 0, 512, 146);
+            RectTransform grid = Box("Item Grid", viewport, 0, 0, 312, 139);
             GridLayoutGroup layout = grid.gameObject.AddComponent<GridLayoutGroup>();
-            layout.cellSize = new Vector2(160, 144);
-            layout.spacing = new Vector2(16, 0);
+            layout.cellSize = new Vector2(104, 137);
+            layout.spacing = Vector2.zero;
             layout.constraint = GridLayoutGroup.Constraint.FixedRowCount;
             layout.constraintCount = 1;
             layout.startAxis = GridLayoutGroup.Axis.Horizontal;
@@ -184,11 +194,11 @@ namespace GardenPreview.Editor
             fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.content = grid;
 
-            RectTransform track = Box("Scroll Position", scrollRoot, 4, 156, 504, 12);
-            Rounded(track, ColorOf("E6C39C")).raycastTarget = true;
+            RectTransform track = Box("Scroll Position", scrollRoot, 6, 154, 301, 7);
+            Rounded(track, ColorOf("903C25")).raycastTarget = true;
             RectTransform slider = Stretch("Sliding Area", track);
             RectTransform thumb = Stretch("Thumb", slider);
-            Image thumbImage = Rounded(thumb, ColorOf("A56A3F"));
+            Image thumbImage = Rounded(thumb, ColorOf("FFE8D4"));
             Scrollbar scrollbar = track.gameObject.AddComponent<Scrollbar>();
             scrollbar.targetGraphic = thumbImage;
             scrollbar.handleRect = thumb;
@@ -200,17 +210,18 @@ namespace GardenPreview.Editor
 
         private static ItemTile CreateTilePrefab()
         {
-            RectTransform body = Box("Item Tile", null, 0, 0, 160, 144);
-            Image background = Sliced(body, Theme("Buttons/btn_grid_item.png"), 4f);
-            Button button = StyleButton(background);
-            Image swatch = Rounded(Box("Item Swatch", body, 8, 7, 144, 94), ColorOf("F9DEDA"));
-            Image icon = DrawSprite(Box("Item Icon", body, 27, 8, 106, 92), null);
-            Image selected = Sliced(Box("Selected Highlight", body, 7, 105, 146, 31),
-                Theme("Buttons/btn_grid_item_selected.png"), 6f);
+            RectTransform body = Box("Item Tile", null, 0, 0, 104, 137);
+            Button button = StyleButton(Fill(body, Color.clear, true));
+            Image normal = DrawSprite(Box("Regular Panel", body, 6, 13, 92, 119), Theme("panel_regular.png"));
+            Image selected = DrawSprite(Box("Selected Panel", body, 0, 1, 104, 135), Theme("panel_selected.png"));
             selected.enabled = false;
-            Text label = Label("Item Name", body, 6, 104, 148, 32, "Items", 20, Ink, TextAnchor.MiddleCenter);
+            button.targetGraphic = normal;
+            Image icon = DrawSprite(Box("Item Icon", body, 15, 23, 74, 72), null);
+            icon.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            icon.rectTransform.anchoredPosition = new Vector2(52, -59);
+            Text label = Label("Item Name", body, 3, 104, 98, 26, "Items", 13, Ink, TextAnchor.MiddleCenter);
             ItemTile tile = body.gameObject.AddComponent<ItemTile>();
-            Wire(tile, "button", button, "icon", icon, "swatch", swatch, "selection", selected, "title", label);
+            Wire(tile, "button", button, "icon", icon, "normal", normal, "selection", selected, "title", label);
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(body.gameObject, AssetRoot + "/Prefabs/UI/ItemTile.prefab");
             Object.DestroyImmediate(body.gameObject);
             return prefab.GetComponent<ItemTile>();
@@ -230,22 +241,15 @@ namespace GardenPreview.Editor
             scalePivot.SetParent(orbit, false);
             scalePivot.gameObject.layer = GardenArtAuthoring.ModelLayer;
 
-            GardenArtAuthoring.Primitive(studio.transform, "Pedestal Base", PrimitiveType.Cylinder,
-                new Vector3(0,-1.30f,0.01f), new Vector3(2.63f,0.16f,2.06f), "BC8F5D");
-            GardenArtAuthoring.Primitive(studio.transform, "Pedestal Top", PrimitiveType.Cylinder,
-                new Vector3(0,-1.15f,0.01f), new Vector3(2.69f,0.075f,2.13f), "E4C391");
-            GardenArtAuthoring.Primitive(studio.transform, "Contact Shadow", PrimitiveType.Cylinder,
-                new Vector3(0,-1.068f,-0.01f), new Vector3(1.27f,0.007f,0.81f), "C5A575");
-
             var cameraObject = new GameObject("Preview Camera", typeof(Camera));
             cameraObject.transform.SetParent(studio.transform, false);
             cameraObject.transform.localPosition = new Vector3(0, 1.55f, -7);
-            cameraObject.transform.LookAt(studio.transform.position + Vector3.down * 0.17f);
+            cameraObject.transform.LookAt(studio.transform.position + Vector3.down * 0.38f);
             Camera camera = cameraObject.GetComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = ColorOf("EAF3C9");
+            camera.backgroundColor = Color.clear;
             camera.orthographic = true;
-            camera.orthographicSize = 1.72f;
+            camera.orthographicSize = 1.64f;
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = 20f;
             camera.cullingMask = 1 << GardenArtAuthoring.ModelLayer;
@@ -258,10 +262,22 @@ namespace GardenPreview.Editor
         private static RenderTexture PreviewTexture()
         {
             string path = AssetRoot + "/Art/UI/PreviewTarget.renderTexture";
+            const int width = 804;
+            const int height = 750;
             RenderTexture target = AssetDatabase.LoadAssetAtPath<RenderTexture>(path);
             if (target != null)
+            {
+                if (target.width != width || target.height != height)
+                {
+                    target.Release();
+                    target.width = width;
+                    target.height = height;
+                    EditorUtility.SetDirty(target);
+                }
+
                 return target;
-            target = new RenderTexture(804, 612, 24, RenderTextureFormat.ARGB32)
+            }
+            target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32)
             {
                 antiAliasing = 4,
                 filterMode = FilterMode.Bilinear,
@@ -319,39 +335,35 @@ namespace GardenPreview.Editor
         {
             string path = ThemePath + relativePath;
             Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            return sprite != null ? sprite : throw new System.InvalidOperationException("Missing Bubble-Bird sprite " + path);
+            return sprite != null ? sprite : throw new System.InvalidOperationException("Missing collection sprite " + path);
         }
 
-        private static Image Sliced(RectTransform box, Sprite sprite, float pixelDensity)
+        private static RectTransform Header(Transform parent, string caption)
         {
-            Image image = Fill(box, Color.white, false);
-            image.sprite = sprite;
-            image.type = Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier = pixelDensity;
-            return image;
-        }
-
-        private static void Panel(RectTransform box) => Sliced(box, Theme("Panels/brown_cream.png"), 3f);
-
-        private static void RibbonTitle(Transform parent, float x, float y, float width, float height, int fontSize)
-        {
-            DrawSprite(Box("Title Ribbon", parent, x, y, width, height), Theme("Panels/popup_ribbon.png"));
-            Text title = Label("Screen Title", parent, x + 48f, y + height * 0.12f, width - 96f, height * 0.68f,
-                "Garden Basket", fontSize, Cream, TextAnchor.MiddleCenter);
+            RectTransform art = CenteredArtwork("Header", parent, 87, Theme("Header.png"));
+            Text title = Label("Screen Title", parent, 50, 25, 250, 52,
+                caption, 32, Color.white, TextAnchor.MiddleCenter);
             OutlineText(title, 2f);
+            return art;
+        }
+
+        private static RectTransform CenteredArtwork(string name, Transform parent, float height, Sprite sprite)
+        {
+            RectTransform box = Box(name, parent, 0, 0, DesignSize.x, height);
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 1f);
+            box.anchoredPosition = Vector2.zero;
+            DrawSprite(box, sprite).preserveAspect = false;
+            return box;
         }
 
         private static Button Action(RectTransform box, Sprite sprite, string caption = null, int fontSize = 0)
         {
             float width = box.sizeDelta.x;
             float height = box.sizeDelta.y;
-            Image body = caption == null ? DrawSprite(box, sprite) : Sliced(box, sprite, sprite.rect.height / height);
+            Image body = DrawSprite(box, sprite);
             Button button = StyleButton(body);
             if (caption != null)
-            {
-                Text label = Label("Label", box, 0, 0, width, height * 0.92f, caption, fontSize, Cream, TextAnchor.MiddleCenter);
-                OutlineText(label, 1.25f);
-            }
+                Label("Label", box, 0, 0, width, height, caption, fontSize, Ink, TextAnchor.MiddleCenter);
 
             return button;
         }
@@ -359,7 +371,7 @@ namespace GardenPreview.Editor
         private static void OutlineText(Text label, float thickness)
         {
             Outline edge = label.gameObject.AddComponent<Outline>();
-            edge.effectColor = ColorOf("633820");
+            edge.effectColor = ColorOf("6F2C20");
             edge.effectDistance = new Vector2(thickness, -thickness);
         }
 

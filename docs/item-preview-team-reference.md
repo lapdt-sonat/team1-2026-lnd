@@ -16,7 +16,7 @@ Team dựng một scene xem trước bộ **Giỏ nông sản** gồm 7 vật ph
 
 Model, texture và font **Baloo Chettan 2 Bold** lấy từ project **Hole3D**. Icon được render từ prefab preview đã gắn texture nguồn và shader `Garden Preview/Toon`. Giao diện và nội dung trong game dùng tiếng Anh. [Yêu cầu về asset](requirement.md)
 
-Nền rừng, khung gỗ, nút, thẻ vật phẩm và sprite chú chim lấy từ bộ UI **Bubble-Bird**. Sprite dùng trong scene nằm ở `Assets/game-assets/Art/UI/BubbleBird` và các nút được nối với thao tác của Garden Basket.
+Bản Collection dùng nền, header, khung xem, bục, nút và thẻ từ bộ UI do artist bàn giao trong `Assets/game-assets/Art/UI`. Scene đặt model 3D lên trên bục và lấy đúng tên, mô tả cùng icon từ ItemCatalog.
 
 ## Cấu trúc Unity và Git
 

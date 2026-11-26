@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace GardenPreview
@@ -6,6 +7,7 @@ namespace GardenPreview
     public sealed class PreviewSafeArea : MonoBehaviour
     {
         [SerializeField] private RectTransform content;
+        [SerializeField] private RectTransform[] edgeArtwork = Array.Empty<RectTransform>();
         private RectTransform area;
 
         private void Awake() => area = (RectTransform)transform;
@@ -32,7 +34,16 @@ namespace GardenPreview
             Rect available = area.rect;
             Rect design = content.rect;
             float scale = Mathf.Min(1f, Mathf.Min(available.width / design.width, available.height / design.height));
+            if (scale <= 0f)
+                return;
+
             content.localScale = Vector3.one * scale;
+            float artworkWidth = Mathf.Min(available.width / scale, design.width * 1.22f);
+            foreach (RectTransform artwork in edgeArtwork)
+            {
+                if (artwork != null && !Mathf.Approximately(artwork.rect.width, artworkWidth))
+                    artwork.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, artworkWidth);
+            }
         }
     }
 }

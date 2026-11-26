@@ -17,7 +17,7 @@ namespace GardenPreview.Editor
         internal static readonly string[] Titles = { "Strawberry", "Banana", "Dragon Fruit", "Starfruit", "Eggplant", "Pineapple", "Pumpkin" };
         internal static readonly string[] Descriptions =
         {
-            "A bright red strawberry with tiny seeds and a leafy green top.",
+            "A juicy red berry with tiny yellow seeds and green leaves around the stem.",
             "A small bunch of ripe yellow bananas joined at the stem.",
             "A pink dragon fruit with green-tipped scales.",
             "A starfruit with five ridges along its length.",
@@ -110,18 +110,6 @@ namespace GardenPreview.Editor
             return catalog;
         }
 
-        internal static Material Toon(string color)
-        {
-            string path = AssetRoot + "/Art/Materials/Toon_" + color + ".mat";
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null)
-                return material;
-            material = new Material(Shader.Find("Garden Preview/Toon"));
-            material.SetColor("_BaseColor", Tint(color));
-            AssetDatabase.CreateAsset(material, path);
-            return material;
-        }
-
         private static bool UsesSourceMesh(GameObject prefab, string meshPath)
         {
             foreach (MeshFilter filter in prefab.GetComponentsInChildren<MeshFilter>())
@@ -175,22 +163,6 @@ namespace GardenPreview.Editor
             material.SetTexture("_BaseMap", texture);
             EditorUtility.SetDirty(material);
             return material;
-        }
-
-        internal static GameObject Primitive(Transform parent, string name, PrimitiveType type, Vector3 position, Vector3 scale, string color)
-        {
-            GameObject part = GameObject.CreatePrimitive(type);
-            Object.DestroyImmediate(part.GetComponent<Collider>());
-            part.name = name;
-            part.layer = ModelLayer;
-            part.transform.SetParent(parent, false);
-            part.transform.localPosition = position;
-            part.transform.localScale = scale;
-            MeshRenderer renderer = part.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = Toon(color);
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            return part;
         }
 
         private static Sprite RenderIcon(GameObject prefab, string path)
