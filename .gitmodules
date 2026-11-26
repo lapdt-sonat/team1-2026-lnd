@@ -1,0 +1,3 @@
+[submodule "game-assets"]
+	path = Assets/game-assets
+	url = git@github.com:lapdt-sonat/lnd-assets.git

@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a327fcc811e4e746a26a76a7812e5b4, type: 3}
+  m_Name: ItemCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::GardenPreview.ItemCatalog
+  defaultIndex: 0
+  items:
+  - id: strawberry
+    title: Strawberry
+    description: A bright red strawberry with tiny seeds and a leafy green top.
+    prefab: {fileID: 4543160738683191583, guid: 236a1afb29c153347a29dc39affcf9af, type: 3}
+    icon: {fileID: 21300000, guid: 097fe9a6153fb1745a715d81956dc666, type: 3}
+    accent: {r: 0.9764706, g: 0.87058824, b: 0.85490197, a: 1}
+  - id: banana
+    title: Banana
+    description: A small bunch of ripe yellow bananas joined at the stem.
+    prefab: {fileID: 665058467396778067, guid: dc76fd3be8a1a2b49b987f83657c5824, type: 3}
+    icon: {fileID: 21300000, guid: d44a407e717ab9e4baee5d24236fb7d9, type: 3}
+    accent: {r: 0.972549, g: 0.9254902, b: 0.7882353, a: 1}
+  - id: carrot
+    title: Carrot
+    description: A tapered orange root with a leafy green top.
+    prefab: {fileID: 2627079120324741875, guid: 661c37e06ed1301449ed5b4b319dae0b, type: 3}
+    icon: {fileID: 21300000, guid: 04430f29dfdc34a4c9763f1344c25352, type: 3}
+    accent: {r: 0.9647059, g: 0.8745098, b: 0.7764706, a: 1}
+  - id: broccoli
+    title: Broccoli
+    description: A cluster of green florets on a thick, pale stalk.
+    prefab: {fileID: 762155273377815435, guid: 4d5b215e76fd5b148be409b94934fbd5, type: 3}
+    icon: {fileID: 21300000, guid: 1d75b8d5e2f5e3e44a32db4a90e6141a, type: 3}
+    accent: {r: 0.85882354, g: 0.91764706, b: 0.83137256, a: 1}
+  - id: eggplant
+    title: Eggplant
+    description: A glossy purple eggplant with a green cap and stem.
+    prefab: {fileID: 3297077231460406631, guid: b843e82446110064e9ec7635c6630598, type: 3}
+    icon: {fileID: 21300000, guid: b13c40586637cf64e95f37f45b84405d, type: 3}
+    accent: {r: 0.91764706, g: 0.8784314, b: 0.9372549, a: 1}
+  - id: pineapple
+    title: Pineapple
+    description: A ripe pineapple with a patterned rind and spiky green crown.
+    prefab: {fileID: 8081584037792794892, guid: c13eda2b184cea44a810409af4400dfa, type: 3}
+    icon: {fileID: 21300000, guid: 6aaaa597aa486ff4a9ac95f299d0d50a, type: 3}
+    accent: {r: 0.96862745, g: 0.9098039, b: 0.74509805, a: 1}
+  - id: pumpkin
+    title: Pumpkin
+    description: A round orange pumpkin with deep ribs and a short stem.
+    prefab: {fileID: 3851892935666118763, guid: fb5bddfbfa3741c45b492a2182fcaebc, type: 3}
+    icon: {fileID: 21300000, guid: 85f8492cace8eae4f83ab7023015dea8, type: 3}
+    accent: {r: 0.972549, g: 0.87058824, b: 0.78039217, a: 1}
