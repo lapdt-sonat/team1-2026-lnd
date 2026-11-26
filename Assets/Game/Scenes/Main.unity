@@ -713,8 +713,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 184, y: -350}
-  m_SizeDelta: {x: 168, y: 38}
+  m_AnchoredPosition: {x: 88, y: -350}
+  m_SizeDelta: {x: 360, y: 38}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &355673807
 MonoBehaviour:
@@ -738,7 +738,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: e48a1b5407b47304c8acb9d68e104b10, type: 3}
-    m_FontSize: 17
+    m_FontSize: 16
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -749,7 +749,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Drag to rotate
+  m_Text: Drag to rotate / Scroll or pinch to zoom
 --- !u!222 &355673808
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1908,7 +1908,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GardenPreview.PreviewDragArea
   controller: {fileID: 1481282954}
-  canvas: {fileID: 274443895}
 --- !u!114 &1126723070
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3436,8 +3435,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 184, y: -350}
-  m_SizeDelta: {x: 168, y: 38}
+  m_AnchoredPosition: {x: 88, y: -350}
+  m_SizeDelta: {x: 360, y: 38}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1694423307
 MonoBehaviour:

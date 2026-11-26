@@ -30,11 +30,31 @@ namespace GardenPreview
 
         private ItemTile[] tiles;
         private GameObject model;
-        private float yaw;
-        private float pitch;
+        private Vector2 orbit;
+        private Vector2 targetOrbit;
+        private Vector2 orbitVelocity;
+        private float zoom = 1f;
+        private float targetZoom = 1f;
+        private float zoomVelocity;
+        private float defaultCameraSize;
+        private Vector3 defaultCameraPosition;
+        private Vector3 zoomCenterOffset;
         private float remainingFeedback;
         private const float FeedbackDuration = 0.24f;
+        private const float OrbitSmoothTime = 0.075f;
+        private const float ZoomSmoothTime = 0.11f;
+        private const float MinZoom = 0.72f;
+        private const float MaxZoom = 1.30f;
         public int CurrentIndex { get; private set; } = -1;
+
+        private void Awake()
+        {
+            Transform cameraTransform = previewCamera.transform;
+            defaultCameraSize = previewCamera.orthographicSize;
+            defaultCameraPosition = cameraTransform.localPosition;
+            Vector3 offset = Vector3.ProjectOnPlane(rotationPivot.position - cameraTransform.position, cameraTransform.forward);
+            zoomCenterOffset = cameraTransform.parent != null ? cameraTransform.parent.InverseTransformVector(offset) : offset;
+        }
 
         private void Start()
         {
@@ -77,16 +97,29 @@ namespace GardenPreview
 
         public void Rotate(Vector2 delta)
         {
-            yaw -= delta.x * 0.5f;
-            pitch = Mathf.Clamp(pitch + delta.y * 0.42f, -55f, 55f);
-            UpdateRotation();
+            targetOrbit.x = Mathf.Clamp(targetOrbit.x + delta.y * 0.38f, -65f, 65f);
+            targetOrbit.y -= delta.x * 0.46f;
         }
+
+        public void ZoomBy(float factor) => targetZoom = Mathf.Clamp(targetZoom * factor, MinZoom, MaxZoom);
 
         public void ResetRotation()
         {
-            pitch = defaultAngles.x;
-            yaw = defaultAngles.y;
-            UpdateRotation();
+            targetOrbit = new Vector2(defaultAngles.x, orbit.y + Mathf.DeltaAngle(orbit.y, defaultAngles.y));
+            targetZoom = 1f;
+            orbitVelocity = Vector2.zero;
+            zoomVelocity = 0f;
+        }
+
+        private void LateUpdate()
+        {
+            if (!gallery.activeSelf || model == null || Time.unscaledDeltaTime <= 0f)
+                return;
+
+            float deltaTime = Time.unscaledDeltaTime;
+            orbit = Vector2.SmoothDamp(orbit, targetOrbit, ref orbitVelocity, OrbitSmoothTime, Mathf.Infinity, deltaTime);
+            zoom = Mathf.SmoothDamp(zoom, targetZoom, ref zoomVelocity, ZoomSmoothTime, Mathf.Infinity, deltaTime);
+            ApplyPreviewView();
         }
 
         public void OpenGallery()
@@ -148,7 +181,7 @@ namespace GardenPreview
             if (index == CurrentIndex)
             {
                 if (!playFeedback)
-                    ResetRotation();
+                    SetDefaultView();
                 return true;
             }
 
@@ -169,7 +202,7 @@ namespace GardenPreview
             foreach (Transform part in model.GetComponentsInChildren<Transform>(true))
                 part.gameObject.layer = layer;
             FrameModel();
-            ResetRotation();
+            SetDefaultView();
 
             CurrentIndex = index;
             tiles[index].SetSelected(true);
@@ -213,6 +246,21 @@ namespace GardenPreview
             selectionAudio.Stop();
         }
 
-        private void UpdateRotation() => rotationPivot.localRotation = Quaternion.Euler(pitch, yaw, 0f);
+        private void SetDefaultView()
+        {
+            orbit = targetOrbit = defaultAngles;
+            zoom = targetZoom = 1f;
+            orbitVelocity = Vector2.zero;
+            zoomVelocity = 0f;
+            ApplyPreviewView();
+        }
+
+        private void ApplyPreviewView()
+        {
+            rotationPivot.localRotation = Quaternion.Euler(orbit.x, orbit.y, 0f);
+            previewCamera.orthographicSize = defaultCameraSize / zoom;
+            previewCamera.transform.localPosition = defaultCameraPosition
+                + zoomCenterOffset * Mathf.InverseLerp(1f, MaxZoom, zoom);
+        }
     }
 }

@@ -89,7 +89,7 @@ namespace GardenPreview.Editor
             RawImage raw = rawFrame.gameObject.AddComponent<RawImage>();
             raw.texture = target;
             raw.raycastTarget = true;
-            Wire(rawFrame.gameObject.AddComponent<PreviewDragArea>(), "controller", controller, "canvas", canvas);
+            Wire(rawFrame.gameObject.AddComponent<PreviewDragArea>(), "controller", controller);
             RectTransform flashFrame = Stretch("Selection Flash", studio);
             Image flashOutline = Rounded(flashFrame, ColorOf("EBF8AF"), outline);
             flashOutline.raycastTarget = false;
@@ -100,8 +100,8 @@ namespace GardenPreview.Editor
             Rounded(Box("3D Mode Chip", studio, 16, 16, 91, 36), ColorOf("F3F6E9"));
             Label("3D Mode Text", studio, 16, 16, 91, 36, "3D VIEW", 15, Green, TextAnchor.MiddleCenter);
             Button reset = Action("Reset Rotation", studio, 384, 15, 135, 40, "Reset view", ColorOf("F3F6E9"), Ink, 17);
-            Rounded(Box("Drag Hint Chip", studio, 184, 350, 168, 38), ColorOf("F4F7EB"));
-            Label("Drag Hint", studio, 184, 350, 168, 38, "Drag to rotate", 17, Green, TextAnchor.MiddleCenter);
+            Rounded(Box("Drag Hint Chip", studio, 88, 350, 360, 38), ColorOf("F4F7EB"));
+            Label("Drag Hint", studio, 88, 350, 360, 38, "Drag to rotate / Scroll or pinch to zoom", 16, Green, TextAnchor.MiddleCenter);
 
             RectTransform details = Box("Item Details", gallery, 32, 583, 536, 145);
             Rounded(details, Surface);
