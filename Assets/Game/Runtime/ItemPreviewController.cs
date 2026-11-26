@@ -30,9 +30,9 @@ namespace GardenPreview
 
         private ItemTile[] tiles;
         private GameObject model;
-        private Vector2 orbit;
-        private Vector2 targetOrbit;
-        private Vector2 orbitVelocity;
+        private Vector2 pendingOrbitDegrees;
+        private Quaternion defaultRotation;
+        private bool resettingOrbit;
         private float zoom = 1f;
         private float targetZoom = 1f;
         private float zoomVelocity;
@@ -41,7 +41,9 @@ namespace GardenPreview
         private Vector3 zoomCenterOffset;
         private float remainingFeedback;
         private const float FeedbackDuration = 0.24f;
-        private const float OrbitSmoothTime = 0.075f;
+        private const float OrbitResponse = 24f;
+        private const float MaxOrbitDegreesPerFrame = 90f;
+        private const float OrbitStopDegrees = 0.01f;
         private const float ZoomSmoothTime = 0.11f;
         private const float MinZoom = 0.72f;
         private const float MaxZoom = 1.30f;
@@ -52,6 +54,7 @@ namespace GardenPreview
             Transform cameraTransform = previewCamera.transform;
             defaultCameraSize = previewCamera.orthographicSize;
             defaultCameraPosition = cameraTransform.localPosition;
+            defaultRotation = Quaternion.Euler(defaultAngles.x, defaultAngles.y, 0f);
             Vector3 offset = Vector3.ProjectOnPlane(rotationPivot.position - cameraTransform.position, cameraTransform.forward);
             zoomCenterOffset = cameraTransform.parent != null ? cameraTransform.parent.InverseTransformVector(offset) : offset;
         }
@@ -97,17 +100,17 @@ namespace GardenPreview
 
         public void Rotate(Vector2 delta)
         {
-            targetOrbit.x = Mathf.Clamp(targetOrbit.x + delta.y * 0.38f, -65f, 65f);
-            targetOrbit.y -= delta.x * 0.46f;
+            resettingOrbit = false;
+            pendingOrbitDegrees += new Vector2(-delta.x * 0.46f, delta.y * 0.38f);
         }
 
         public void ZoomBy(float factor) => targetZoom = Mathf.Clamp(targetZoom * factor, MinZoom, MaxZoom);
 
         public void ResetRotation()
         {
-            targetOrbit = new Vector2(defaultAngles.x, orbit.y + Mathf.DeltaAngle(orbit.y, defaultAngles.y));
+            pendingOrbitDegrees = Vector2.zero;
+            resettingOrbit = true;
             targetZoom = 1f;
-            orbitVelocity = Vector2.zero;
             zoomVelocity = 0f;
         }
 
@@ -117,9 +120,9 @@ namespace GardenPreview
                 return;
 
             float deltaTime = Time.unscaledDeltaTime;
-            orbit = Vector2.SmoothDamp(orbit, targetOrbit, ref orbitVelocity, OrbitSmoothTime, Mathf.Infinity, deltaTime);
+            UpdateOrbit(deltaTime);
             zoom = Mathf.SmoothDamp(zoom, targetZoom, ref zoomVelocity, ZoomSmoothTime, Mathf.Infinity, deltaTime);
-            ApplyPreviewView();
+            ApplyZoom();
         }
 
         public void OpenGallery()
@@ -248,16 +251,42 @@ namespace GardenPreview
 
         private void SetDefaultView()
         {
-            orbit = targetOrbit = defaultAngles;
+            rotationPivot.localRotation = defaultRotation;
+            pendingOrbitDegrees = Vector2.zero;
+            resettingOrbit = false;
             zoom = targetZoom = 1f;
-            orbitVelocity = Vector2.zero;
             zoomVelocity = 0f;
-            ApplyPreviewView();
+            ApplyZoom();
         }
 
-        private void ApplyPreviewView()
+        private void UpdateOrbit(float deltaTime)
         {
-            rotationPivot.localRotation = Quaternion.Euler(orbit.x, orbit.y, 0f);
+            float blend = 1f - Mathf.Exp(-OrbitResponse * deltaTime);
+            if (resettingOrbit)
+            {
+                Quaternion next = Quaternion.Slerp(rotationPivot.localRotation, defaultRotation, blend);
+                resettingOrbit = Quaternion.Angle(next, defaultRotation) > 0.1f;
+                rotationPivot.localRotation = resettingOrbit ? next : defaultRotation;
+                return;
+            }
+
+            if (pendingOrbitDegrees.sqrMagnitude <= OrbitStopDegrees * OrbitStopDegrees)
+            {
+                pendingOrbitDegrees = Vector2.zero;
+                return;
+            }
+
+            Vector2 step = Vector2.ClampMagnitude(pendingOrbitDegrees * blend, MaxOrbitDegreesPerFrame);
+            pendingOrbitDegrees -= step;
+
+            // Apply each step in camera space so turning the item cannot invert the drag axes.
+            Transform view = previewCamera.transform;
+            Vector3 axis = view.up * step.x + view.right * step.y;
+            rotationPivot.rotation = Quaternion.AngleAxis(step.magnitude, axis) * rotationPivot.rotation;
+        }
+
+        private void ApplyZoom()
+        {
             previewCamera.orthographicSize = defaultCameraSize / zoom;
             previewCamera.transform.localPosition = defaultCameraPosition
                 + zoomCenterOffset * Mathf.InverseLerp(1f, MaxZoom, zoom);
