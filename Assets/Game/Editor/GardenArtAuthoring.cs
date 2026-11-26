@@ -29,7 +29,7 @@ namespace GardenPreview.Editor
         private static readonly string[] MeshFiles =
         {
             "Strawberry_Whole_Top.asset", "Banana_Mini_Bunch.fbx", "Dragonfruit.asset", "Starfruit.asset",
-            "Eggplant.fbx", "Pineapple_Ripe.fbx", "Pumpkin_01.fbx"
+            "Eggplant.fbx", "Pineapple_Ripe.fbx", "Pumpkin_01_Smoothed.asset"
         };
         private static readonly string[] TextureFiles =
         {

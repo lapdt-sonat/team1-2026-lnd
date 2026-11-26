@@ -12,7 +12,7 @@ Team dựng một scene xem trước bộ **Giỏ nông sản** gồm 7 vật ph
 | 4 | Starfruit | `Starfruit.asset` | Đợt 1 |
 | 5 | Eggplant | `Eggplant.fbx` | Đợt 1 |
 | 6 | Pineapple | `Pineapple_Ripe.fbx` | Đợt 2 |
-| 7 | Pumpkin | `Pumpkin_01.fbx` | Đợt 2 |
+| 7 | Pumpkin | `Pumpkin_01.fbx` → `Pumpkin_01_Smoothed.asset` | Đợt 2 |
 
 Model, texture và font **Baloo Chettan 2 Bold** lấy từ project **Hole3D**. Icon được render từ prefab preview đã gắn texture nguồn và shader `Garden Preview/Toon`. Giao diện và nội dung trong game dùng tiếng Anh. [Yêu cầu về asset](requirement.md)
 
