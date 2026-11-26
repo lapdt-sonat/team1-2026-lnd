@@ -24,7 +24,7 @@ namespace GardenPreview
         public void SetSelected(bool selected)
         {
             selection.enabled = selected;
-            title.color = selected ? new Color32(43, 66, 43, 255) : new Color32(94, 101, 83, 255);
+            title.color = selected ? new Color32(35, 61, 25, 255) : new Color32(82, 47, 30, 255);
         }
     }
 }
