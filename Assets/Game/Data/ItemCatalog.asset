@@ -26,18 +26,18 @@ MonoBehaviour:
     prefab: {fileID: 665058467396778067, guid: dc76fd3be8a1a2b49b987f83657c5824, type: 3}
     icon: {fileID: 21300000, guid: d44a407e717ab9e4baee5d24236fb7d9, type: 3}
     accent: {r: 0.972549, g: 0.9254902, b: 0.7882353, a: 1}
-  - id: carrot
-    title: Carrot
-    description: A tapered orange root with a leafy green top.
-    prefab: {fileID: 2627079120324741875, guid: 661c37e06ed1301449ed5b4b319dae0b, type: 3}
-    icon: {fileID: 21300000, guid: 04430f29dfdc34a4c9763f1344c25352, type: 3}
-    accent: {r: 0.9647059, g: 0.8745098, b: 0.7764706, a: 1}
-  - id: broccoli
-    title: Broccoli
-    description: A cluster of green florets on a thick, pale stalk.
-    prefab: {fileID: 762155273377815435, guid: 4d5b215e76fd5b148be409b94934fbd5, type: 3}
-    icon: {fileID: 21300000, guid: 1d75b8d5e2f5e3e44a32db4a90e6141a, type: 3}
-    accent: {r: 0.85882354, g: 0.91764706, b: 0.83137256, a: 1}
+  - id: dragonfruit
+    title: Dragon Fruit
+    description: A pink dragon fruit with green-tipped scales.
+    prefab: {fileID: 6611933234776495194, guid: 913b51adc11cfe44887f995d7188ddc0, type: 3}
+    icon: {fileID: 21300000, guid: f4eed913494ee0f4c99fd90c217f7d88, type: 3}
+    accent: {r: 0.9647059, g: 0.85882354, b: 0.91764706, a: 1}
+  - id: starfruit
+    title: Starfruit
+    description: A starfruit with five ridges along its length.
+    prefab: {fileID: 1270798454732812748, guid: 3afa78c1bd7ae5c438425d817f3badaa, type: 3}
+    icon: {fileID: 21300000, guid: 069c9b1fc9757004b8b5dbf95095251a, type: 3}
+    accent: {r: 0.9137255, g: 0.92941177, b: 0.75686276, a: 1}
   - id: eggplant
     title: Eggplant
     description: A glossy purple eggplant with a green cap and stem.

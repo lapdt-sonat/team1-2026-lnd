@@ -8,8 +8,8 @@ Team dựng một scene xem trước bộ **Giỏ nông sản** gồm 7 vật ph
 | --- | --- | --- | --- |
 | 1 | Strawberry | `Strawberry_Whole_Top.asset` | Chọn mặc định |
 | 2 | Banana | `Banana_Mini_Bunch.fbx` | Đợt 1 |
-| 3 | Carrot | `Carrot.asset` | Đợt 1 |
-| 4 | Broccoli | `Broccoli.fbx` | Đợt 1 |
+| 3 | Dragon Fruit | `Dragonfruit.asset` | Đợt 1 |
+| 4 | Starfruit | `Starfruit.asset` | Đợt 1 |
 | 5 | Eggplant | `Eggplant.fbx` | Đợt 1 |
 | 6 | Pineapple | `Pineapple_Ripe.fbx` | Đợt 2 |
 | 7 | Pumpkin | `Pumpkin_01.fbx` | Đợt 2 |

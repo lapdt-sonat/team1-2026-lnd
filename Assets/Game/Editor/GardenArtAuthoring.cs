@@ -13,32 +13,32 @@ namespace GardenPreview.Editor
         internal const string AssetRoot = "Assets/game-assets";
         private const string GameRoot = "Assets/Game";
         internal const int ModelLayer = 30;
-        internal static readonly string[] Ids = { "strawberry", "banana", "carrot", "broccoli", "eggplant", "pineapple", "pumpkin" };
-        internal static readonly string[] Titles = { "Strawberry", "Banana", "Carrot", "Broccoli", "Eggplant", "Pineapple", "Pumpkin" };
+        internal static readonly string[] Ids = { "strawberry", "banana", "dragonfruit", "starfruit", "eggplant", "pineapple", "pumpkin" };
+        internal static readonly string[] Titles = { "Strawberry", "Banana", "Dragon Fruit", "Starfruit", "Eggplant", "Pineapple", "Pumpkin" };
         internal static readonly string[] Descriptions =
         {
             "A bright red strawberry with tiny seeds and a leafy green top.",
             "A small bunch of ripe yellow bananas joined at the stem.",
-            "A tapered orange root with a small green top.",
-            "A cluster of green florets on a thick, pale stalk.",
+            "A pink dragon fruit with green-tipped scales.",
+            "A starfruit with five ridges along its length.",
             "A glossy purple eggplant with a green cap and stem.",
             "A ripe pineapple with a patterned rind and spiky green crown.",
             "A round orange pumpkin with deep ribs and a short stem."
         };
-        private static readonly string[] Accents = { "F9DEDA", "F8ECC9", "F6DFC6", "DBEAD4", "EAE0EF", "F7E8BE", "F8DEC7" };
+        private static readonly string[] Accents = { "F9DEDA", "F8ECC9", "F6DBEA", "E9EDC1", "EAE0EF", "F7E8BE", "F8DEC7" };
         private static readonly string[] MeshFiles =
         {
-            "Strawberry_Whole_Top.asset", "Banana_Mini_Bunch.fbx", "Carrot.asset", "Broccoli.fbx",
+            "Strawberry_Whole_Top.asset", "Banana_Mini_Bunch.fbx", "Dragonfruit.asset", "Starfruit.asset",
             "Eggplant.fbx", "Pineapple_Ripe.fbx", "Pumpkin_01.fbx"
         };
         private static readonly string[] TextureFiles =
         {
-            "Strawberries.png", "Banana_Yellow.png", "Carrots.png", "Broccoli.png", "Eggplant.png",
+            "Strawberries.png", "Banana_Yellow.png", "Dragonfruit.png", "Starfruit.png", "Eggplant.png",
             "Pineapple_Ripe.png", "Pumpkin_01.png"
         };
         private static readonly Vector3[] PreviewAngles =
         {
-            Vector3.zero, Vector3.zero, new(90, 0, 0), Vector3.zero,
+            Vector3.zero, Vector3.zero, Vector3.zero, Vector3.zero,
             new(0, 0, 50), Vector3.zero, Vector3.zero
         };
 
