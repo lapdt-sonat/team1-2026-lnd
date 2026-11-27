@@ -178,10 +178,14 @@ namespace GardenPreview.Editor
             Transform gallery = root.transform.Find("Gallery Canvas/Safe Area/Portrait Layout/Item Gallery");
             Transform stage = gallery.Find("Preview Panel/Preview Stage");
             Transform shelf = gallery.Find("Item Shelf");
-            UIParticle pick = PlaceEffect("VFX_PickItem", shelf, new Vector2(0, 9), 28f);
-            UIParticle item = PlaceEffect("VFX_Item3D", stage, new Vector2(0, 35), 39f);
-            UIParticle table = PlaceEffect("VFX_Table", stage, new Vector2(-1, -61), 40f);
+            UIParticle pick = PlaceEffect("VFX_PickItem", shelf);
+            UIParticle item = PlaceEffect("VFX_Item3D", stage);
+            UIParticle table = PlaceEffect("VFX_Table", stage);
 
+            pick.rectTransform.anchoredPosition = new Vector2(0, 9);
+            pick.scale = 38f;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(pick.rectTransform);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(pick);
             table.rectTransform.SetSiblingIndex(stage.Find("Podium").GetSiblingIndex() + 1);
             item.rectTransform.SetSiblingIndex(stage.Find("Live 3D Render").GetSiblingIndex() + 1);
 
@@ -192,7 +196,7 @@ namespace GardenPreview.Editor
             Wire(root.GetComponent<ItemPreviewController>(), "effects", effects);
         }
 
-        private static UIParticle PlaceEffect(string name, Transform parent, Vector2 position, float scale)
+        private static UIParticle PlaceEffect(string name, Transform parent)
         {
             string path = AssetRoot + "/Effects/Prefabs/UI_UX_HOME/" + name + ".prefab";
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -203,15 +207,9 @@ namespace GardenPreview.Editor
             var instance = existing != null ? existing.gameObject : (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             UIParticle effect = instance.GetComponent<UIParticle>();
             RectTransform rect = effect.rectTransform;
-            rect.anchoredPosition3D = position;
             rect.localScale = Vector3.one;
-            effect.scale = scale;
             instance.SetActive(false);
-            // The artist prefabs use a non-emitting root particle system as a container.
-            if (instance.TryGetComponent(out ParticleSystem container) && !container.emission.enabled)
-                effect.particles.Remove(container);
             PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(effect);
             PrefabUtility.RecordPrefabInstancePropertyModifications(instance);
             return effect;
         }
