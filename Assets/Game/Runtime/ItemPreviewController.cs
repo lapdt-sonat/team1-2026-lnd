@@ -28,6 +28,7 @@ namespace GardenPreview
         [SerializeField] private CanvasGroup selectionFlash;
         [SerializeField] private AudioSource selectionAudio;
         [SerializeField] private AudioSource rotationAudio;
+        [SerializeField] private ItemPreviewVfx effects;
 
         private ItemTile[] tiles;
         private GameObject model;
@@ -99,7 +100,11 @@ namespace GardenPreview
             selectionFlash.alpha = Mathf.Max(0f, Mathf.Sin(Mathf.PI * progress) * 0.6f);
         }
 
-        public void Select(int index) => Show(index, true);
+        public void Select(int index)
+        {
+            if (Show(index, true))
+                effects?.PlayPick(tiles[index].transform);
+        }
 
         public void Rotate(Vector2 delta)
         {
@@ -124,6 +129,8 @@ namespace GardenPreview
             resettingOrbit = true;
             targetZoom = 1f;
             zoomVelocity = 0f;
+            if (model != null && gallery.activeSelf)
+                effects?.PlayTable();
         }
 
         private void LateUpdate()
@@ -168,6 +175,7 @@ namespace GardenPreview
         public void CloseGallery()
         {
             StopFeedback();
+            effects?.Hide();
             scroll.StopMovement();
             previewCamera.enabled = false;
             gallery.SetActive(false);
@@ -196,7 +204,10 @@ namespace GardenPreview
             if (index == CurrentIndex)
             {
                 if (!playFeedback)
+                {
                     SetDefaultView();
+                    effects?.PlayAppearance();
+                }
                 return true;
             }
 
@@ -224,6 +235,7 @@ namespace GardenPreview
             title.text = item.Title;
             description.text = item.Description;
             itemAccent.color = item.Accent;
+            effects?.PlayAppearance();
 
             if (playFeedback)
             {

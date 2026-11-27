@@ -1,3 +1,4 @@
+using Coffee.UIExtensions;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -77,7 +78,7 @@ namespace GardenPreview.Editor
             RectTransform content = new GameObject("Portrait Layout", typeof(RectTransform)).GetComponent<RectTransform>();
             content.SetParent(safe, false);
             content.sizeDelta = DesignSize;
-            var safeArea = safe.gameObject.AddComponent<PreviewSafeArea>();
+            safe.gameObject.AddComponent<PreviewSafeArea>();
 
             RectTransform gallery = Stretch("Item Gallery", content);
             RectTransform galleryHeader = Header(gallery, "Collection");
@@ -115,30 +116,23 @@ namespace GardenPreview.Editor
             Text itemDescription = Label("Selected Item Description", details, 23, 345, 267, 37, GardenArtAuthoring.Descriptions[0], 12, Muted, TextAnchor.UpperLeft);
 
             RectTransform shelf = Box("Item Shelf", gallery, 0, 519, 350, 237);
-            RectTransform shelfArtwork = CenteredArtwork("Shelf Artwork", shelf, 237, Theme("panel_item.png"));
+            CenteredArtwork("Shelf Artwork", shelf, 237, Theme("panel_item.png"));
             Text shelfTitle = Label("Shelf Title", shelf, 20, 0, 142, 32, "Items", 20, Cream);
             OutlineText(shelfTitle, 1.25f);
             Label("Scroll Hint", shelf, 173, 2, 157, 28, "Swipe to See More", 12, Cream, TextAnchor.MiddleRight);
             ScrollRect scroll = CreateScroll(shelf);
 
             RectTransform landing = Stretch("Collection Home", content);
-            RectTransform homeHeader = Header(landing, "Garden Basket");
+            Header(landing, "Garden Basket");
             DrawSprite(Box("Home Display Board", landing, 19, 126, 312, 391), Theme("panel_view.png"));
             DrawSprite(Box("Home Podium", landing, 104, 340, 142, 68), Theme("podium.png"));
             DrawSprite(Box("Home Strawberry", landing, 52, 153, 246, 246), catalog.GetItem(0).Icon);
             Button open = Action(Box("Open Gallery", landing, 90, 557, 170, 54), Theme("reset.png"), "View Items", 22);
             landing.gameObject.SetActive(false);
 
-            var layout = new SerializedObject(safeArea);
-            layout.FindProperty("content").objectReferenceValue = content;
-            SerializedProperty artwork = layout.FindProperty("edgeArtwork");
-            artwork.arraySize = 3;
-            artwork.GetArrayElementAtIndex(0).objectReferenceValue = galleryHeader;
-            artwork.GetArrayElementAtIndex(1).objectReferenceValue = shelfArtwork;
-            artwork.GetArrayElementAtIndex(2).objectReferenceValue = homeHeader;
-            layout.ApplyModifiedPropertiesWithoutUndo();
-
             ConfigureSound(root);
+            ConfigureLayout(root);
+            ConfigureEffects(root);
 
             Wire(controller,
                 "catalog", catalog, "tilePrefab", tile, "scroll", scroll,
@@ -177,6 +171,106 @@ namespace GardenPreview.Editor
             SetSound(rotation, spinClip, 0.32f);
             SetSound(music, musicClip, 0.18f, loop: true);
             Wire(root.GetComponent<ItemPreviewController>(), "selectionAudio", selection, "rotationAudio", rotation);
+        }
+
+        internal static void ConfigureEffects(GameObject root)
+        {
+            Transform gallery = root.transform.Find("Gallery Canvas/Safe Area/Portrait Layout/Item Gallery");
+            Transform stage = gallery.Find("Preview Panel/Preview Stage");
+            Transform shelf = gallery.Find("Item Shelf");
+            UIParticle pick = PlaceEffect("VFX_PickItem", shelf, new Vector2(0, 9), 28f);
+            UIParticle item = PlaceEffect("VFX_Item3D", stage, new Vector2(0, 35), 39f);
+            UIParticle table = PlaceEffect("VFX_Table", stage, new Vector2(-1, -61), 40f);
+
+            table.rectTransform.SetSiblingIndex(stage.Find("Podium").GetSiblingIndex() + 1);
+            item.rectTransform.SetSiblingIndex(stage.Find("Live 3D Render").GetSiblingIndex() + 1);
+
+            var effects = root.GetComponent<ItemPreviewVfx>();
+            if (effects == null)
+                effects = root.AddComponent<ItemPreviewVfx>();
+            Wire(effects, "pickItem", pick, "item3D", item, "table", table);
+            Wire(root.GetComponent<ItemPreviewController>(), "effects", effects);
+        }
+
+        private static UIParticle PlaceEffect(string name, Transform parent, Vector2 position, float scale)
+        {
+            string path = AssetRoot + "/Effects/Prefabs/UI_UX_HOME/" + name + ".prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null || !prefab.TryGetComponent<UIParticle>(out _))
+                throw new System.InvalidOperationException("The particle prefab is missing at " + path);
+
+            Transform existing = parent.Find(name);
+            var instance = existing != null ? existing.gameObject : (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            UIParticle effect = instance.GetComponent<UIParticle>();
+            RectTransform rect = effect.rectTransform;
+            rect.anchoredPosition3D = position;
+            rect.localScale = Vector3.one;
+            effect.scale = scale;
+            instance.SetActive(false);
+            // The artist prefabs use a non-emitting root particle system as a container.
+            if (instance.TryGetComponent(out ParticleSystem container) && !container.emission.enabled)
+                effect.particles.Remove(container);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(effect);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(instance);
+            return effect;
+        }
+
+        internal static void ConfigureLayout(GameObject root)
+        {
+            Transform safe = root.transform.Find("Gallery Canvas/Safe Area");
+            Transform content = safe.Find("Portrait Layout");
+            Transform gallery = content.Find("Item Gallery");
+            Transform home = content.Find("Collection Home");
+            RectTransform preview = GroupBody(gallery, "Preview Panel", 92f, 411f,
+                "Item Details", "Preview Stage", "3D View Badge", "3D View Label", "Reset Rotation");
+            RectTransform homeContent = GroupBody(home, "Home Content", 100f, 515f,
+                "Home Display Board", "Home Podium", "Home Strawberry", "Open Gallery");
+            AlignLabel(gallery, "Screen Title", 0.5f);
+            AlignLabel(home, "Screen Title", 0.5f);
+            Transform shelf = gallery.Find("Item Shelf");
+            AlignLabel(shelf, "Scroll Hint", 1f);
+            Transform scroll = shelf.Find("Item Scroll View");
+            var layout = new SerializedObject(safe.GetComponent<PreviewSafeArea>());
+            SerializedProperty artwork = layout.FindProperty("edgeArtwork");
+            artwork.arraySize = 3;
+            artwork.GetArrayElementAtIndex(0).objectReferenceValue = gallery.Find("Header");
+            artwork.GetArrayElementAtIndex(1).objectReferenceValue = shelf.Find("Shelf Artwork");
+            artwork.GetArrayElementAtIndex(2).objectReferenceValue = home.Find("Header");
+            layout.ApplyModifiedPropertiesWithoutUndo();
+            Wire(safe.GetComponent<PreviewSafeArea>(), "content", content,
+                "previewPanel", preview, "homeContent", homeContent, "shelf", shelf,
+                "shelfScroll", scroll,
+                "shelfViewport", scroll.Find("Item Viewport"), "shelfTrack", scroll.Find("Scroll Position"));
+        }
+
+        private static RectTransform GroupBody(Transform parent, string name, float top, float height, params string[] children)
+        {
+            if (parent.Find(name) is RectTransform existing)
+                return existing;
+
+            RectTransform panel = Box(name, parent, 0f, top, DesignSize.x, height);
+            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0.5f, 1f);
+            panel.anchoredPosition = new Vector2(0f, -top);
+            foreach (string childName in children)
+            {
+                var child = (RectTransform)parent.Find(childName);
+                Vector2 position = child.anchoredPosition;
+                child.SetParent(panel, false);
+                child.anchoredPosition = position + Vector2.up * top;
+            }
+            return panel;
+        }
+
+        private static void AlignLabel(Transform parent, string name, float horizontalAnchor)
+        {
+            var label = (RectTransform)parent.Find(name);
+            if (Mathf.Approximately(label.anchorMin.x, horizontalAnchor))
+                return;
+
+            Vector2 position = label.anchoredPosition;
+            label.anchorMin = label.anchorMax = new Vector2(horizontalAnchor, 1f);
+            label.anchoredPosition = position - Vector2.right * (DesignSize.x * horizontalAnchor);
         }
 
         private static AudioSource ChildAudio(Transform parent, string name)
