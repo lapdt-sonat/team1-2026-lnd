@@ -475,7 +475,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1.15
+  m_PixelsPerUnitMultiplier: 9.142858
 --- !u!222 &252710171
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1628,6 +1628,7 @@ GameObject:
   m_Component:
   - component: {fileID: 513763713}
   - component: {fileID: 513763714}
+  - component: {fileID: 513763715}
   m_Layer: 0
   m_Name: Item Scroll View
   m_TagString: Untagged
@@ -1686,6 +1687,18 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &513763715
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513763712}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc31a9171bfc2ee4798bd62235275385, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GardenPreview.ItemShelfScrollbar
 --- !u!1 &521650109
 GameObject:
   m_ObjectHideFlags: 0
@@ -3977,7 +3990,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1.15
+  m_PixelsPerUnitMultiplier: 9.142858
 --- !u!222 &1676144570
 CanvasRenderer:
   m_ObjectHideFlags: 0

@@ -334,7 +334,22 @@ namespace GardenPreview.Editor
             scrollbar.direction = Scrollbar.Direction.LeftToRight;
             scroll.horizontalScrollbar = scrollbar;
             scroll.horizontalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+            ConfigureScrollbar(scroll);
             return scroll;
+        }
+
+        internal static void ConfigureScrollbar(ScrollRect scroll)
+        {
+            Scrollbar scrollbar = scroll.horizontalScrollbar;
+            Image track = scrollbar.GetComponent<Image>();
+            var thumb = (Image)scrollbar.targetGraphic;
+            // Size the nine-slice borders from the track height to keep the corners proportional.
+            float pixelsPerUnit = track.sprite.rect.height / track.rectTransform.rect.height;
+            track.pixelsPerUnitMultiplier = pixelsPerUnit;
+            thumb.pixelsPerUnitMultiplier = pixelsPerUnit;
+
+            if (!scroll.TryGetComponent<ItemShelfScrollbar>(out _))
+                scroll.gameObject.AddComponent<ItemShelfScrollbar>();
         }
 
         private static ItemTile CreateTilePrefab()
@@ -345,7 +360,7 @@ namespace GardenPreview.Editor
             Image selected = DrawSprite(Box("Selected Panel", body, 0, 1, 104, 135), Theme("panel_selected.png"));
             selected.enabled = false;
             button.targetGraphic = normal;
-            Image icon = DrawSprite(Box("Item Icon", body, 15, 23, 74, 72), null);
+            Image icon = DrawSprite(Box("Item Icon", body, 23, 30, 58, 58), null);
             icon.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             icon.rectTransform.anchoredPosition = new Vector2(52, -59);
             Text label = Label("Item Name", body, 3, 104, 98, 26, "Items", 13, Ink, TextAnchor.MiddleCenter);
